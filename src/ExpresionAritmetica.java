@@ -1,4 +1,5 @@
 import java.util.Stack;
+
 public class ExpresionAritmetica {
 
     //Variables
@@ -131,8 +132,42 @@ public class ExpresionAritmetica {
     }
 
     public boolean validarExpresionAritmetica(String expresionAritmetica){
-        //Todo: validar la expresión aritmética -Paco
-        return true;
+        if (expresionAritmetica == null || expresionAritmetica.trim().isEmpty())
+            return false;
+
+        Stack<Character> pila = new Stack<>();
+        boolean esperandoOperando = true;
+
+        for (int i = 0; i < expresionAritmetica.length(); i++) {
+
+            char caracter = expresionAritmetica.charAt(i);
+            if (Character.isWhitespace(caracter))
+                continue;
+
+            if (caracter >= '0' && caracter <= '9') {
+                if (!esperandoOperando)
+                    return false;
+                esperandoOperando = false;
+            } else if (caracter == '(') {
+                if (!esperandoOperando)
+                    return false;
+                pila.push(caracter);
+                esperandoOperando = true;
+            } else if (caracter == ')') {
+                if (esperandoOperando || pila.isEmpty())
+                    return false;
+                pila.pop();
+                esperandoOperando = false;
+            } else if (caracter == '+' || caracter == '-' ||
+                    caracter == '*' || caracter == '/') {
+                if (esperandoOperando)
+                    return false;
+                esperandoOperando = true;
+            } else {
+                return false;
+            }
+        }
+        return !esperandoOperando && pila.isEmpty();
     }
 
     //metodos de apoyo para convertir de infija a postfija
