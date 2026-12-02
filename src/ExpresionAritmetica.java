@@ -61,14 +61,73 @@ public class ExpresionAritmetica {
     }
 
     public float calcularExpresionAritmetica() {
+        if (!validar()) {
+            throw new ArithmeticException("Error: division entre 0");
+        }
+
         String expresionPostFija = toPostFija();
-        //Todo: Usar la expresion postfija para calcular su resultado, utilizando pilas - Juam
-        return 0;
+        Stack<Float> pila = new Stack<>();
+        String[] pedacitos = expresionPostFija.split("\\s+");
+
+        for (String pedazo : pedacitos) {
+            if (esNumero(pedazo)) {
+                pila.push(Float.parseFloat(pedazo));
+            } else if (pedazo.length() == 1 && esOperador(pedazo.charAt(0))) {
+                float b = pila.pop();
+                float a = pila.pop();
+                float resultado = 0;
+
+                switch (pedazo.charAt(0)) {
+                    case '+': resultado = a + b; break;
+                    case '-': resultado = a - b; break;
+                    case '*': resultado = a * b; break;
+                    case '/': resultado = a / b; break;
+                    case '^': resultado = (float) Math.pow(a, b); break;
+                }
+                pila.push(resultado);
+            }
+        }
+
+        return pila.pop();
     }
 
     private boolean validar(){
-        //Todo: validar cosas como dividir entre 0 -Juam
-        return false;
+        String expresionPostFija = toPostFija();
+        if (expresionPostFija.isEmpty()) {
+            return false;
+        }
+
+        Stack<Float> pila = new Stack<>();
+        String[] pedacitos = expresionPostFija.split("\\s+");
+
+        try {
+            for (String pedazo : pedacitos) {
+                if (esNumero(pedazo)) {
+                    pila.push(Float.parseFloat(pedazo));
+                } else if (pedazo.length() == 1 && esOperador(pedazo.charAt(0))) {
+                    float b = pila.pop();
+                    float a = pila.pop();
+
+                    if (pedazo.charAt(0) == '/' && b == 0) {
+                        return false;
+                    }
+
+                    float resultado = 0;
+                    switch (pedazo.charAt(0)) {
+                        case '+': resultado = a + b; break;
+                        case '-': resultado = a - b; break;
+                        case '*': resultado = a * b; break;
+                        case '/': resultado = a / b; break;
+                        case '^': resultado = (float) Math.pow(a, b); break;
+                    }
+                    pila.push(resultado);
+                }
+            }
+        } catch (Exception e) {
+            return false;
+        }
+
+        return pila.size() == 1;
     }
 
     public boolean validarExpresionAritmetica(String expresionAritmetica){
